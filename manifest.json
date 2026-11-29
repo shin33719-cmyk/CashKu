@@ -1,0 +1,45 @@
+{
+  "name": "CashKu - Dompet & Kantong Uang",
+  "short_name": "CashKu",
+  "description": "Aplikasi catat uang, kantong uang, dan pengingat bayar kos & tagihan",
+  "lang": "id-ID",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A2540",
+  "theme_color": "#0A2540",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Uang Masuk",
+      "url": "index.html",
+      "description": "Catat uang masuk"
+    },
+    {
+      "name": "Kantong",
+      "url": "index.html",
+      "description": "Lihat kantong uang"
+    }
+  ]
+}

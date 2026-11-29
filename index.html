@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CashKu - Kantong</title>
+<meta name="theme-color" content="#0A2540">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#F1F5F9;margin:0;padding-bottom:90px}
+.header{background:linear-gradient(135deg,#0A2540,#0E3A5E);color:white;padding:20px 18px 24px;border-radius:0 0 26px 26px}
+.top-row{display:flex;justify-content:space-between;align-items:center}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{width:44px;height:44px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.logo{font-weight:800;font-size:20px}
+.pill{background:rgba(255,255,255,.15);padding:6px 10px;border-radius:20px;font-size:12px}
+.saldo{font-size:36px;font-weight:800}
+.sub-saldo{font-size:13px;opacity:.8}
+.header-btns{display:flex;gap:10px;margin-top:16px}
+.h-btn{flex:1;border:none;border-radius:14px;padding:13px;font-weight:700;color:white}
+.masuk-btn{background:#22C55E}
+.keluar-btn{background:#EF4444}
+.wrap{padding:14px}
+.card{background:white;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:14px}
+.title{font-weight:700;color:#0A2540;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;text-align:center}
+.menu{cursor:pointer}
+.icon-box{width:52px;height:52px;border-radius:16px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:white}
+.icon-box img{width:100%;height:100%;object-fit:cover}
+.menu span{font-size:11px;color:#334155}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1.5px solid #E2E8F0;outline:none;background:#F8FAFC}
+button.main{width:100%;padding:13px;border:none;border-radius:13px;background:#22C55E;color:white;font-weight:700;font-size:15px}
+button.main-red{background:#EF4444}
+button.main-dark{background:#0A2540}
+button.small{padding:8px 12px;border:none;border-radius:10px;color:white;font-weight:700;font-size:12px;width:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#0A2540;color:white;padding:9px}
+td{padding:9px;border-bottom:1px solid #F1F5F9;text-align:center}
+.bar{height:10px;background:#F1F5F9;border-radius:10px;overflow:hidden;margin:6px 0 10px}
+.fill{height:100%}
+.del{color:#EF4444;border:none;background:none;font-size:16px;width:auto;padding:0}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #E2E8F0;z-index:99}
+.nav-item{text-align:center;font-size:11px;color:#94A3B8;cursor:pointer;background:none;border:none}
+.nav-item.active{color:#0A2540;font-weight:700}
+.nav-icon{width:26px;height:26px;margin:0 auto 2px;display:block;object-fit:contain}
+.center-btn{background:#0A2540;color:white;width:56px;height:56px;border-radius:50%;margin-top:-28px;display:flex;align-items:center;justify-content:center;font-size:28px;border:4px solid #F1F5F9}
+.hidden{display:none}
+.item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F1F5F9}
+.toast{position:fixed;top:16px;left:16px;right:16px;background:#0A2540;color:white;padding:14px;border-radius:14px;z-index:999;display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+.modal-box{background:white;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px;max-height:85vh;overflow:auto}
+.kantong-card{border:1.5px solid #E2E8F0;border-radius:16px;padding:14px;margin-bottom:12px}
+.badge{font-size:11px;padding:4px 8px;border-radius:20px;font-weight:700}
+.badge-green{background:#DCFCE7;color:#166534}
+.badge-red{background:#FEE2E2;color:#991B1B}
+.badge-yellow{background:#FEF3C7;color:#92400E}
+.tab{display:flex;gap:8px;margin-bottom:12px}
+.tab button{flex:1;padding:10px;border-radius:12px;border:1.5px solid #E2E8F0;background:white;font-weight:700}
+.tab button.active{background:#0A2540;color:white}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modalKantongInfo"><div class="modal-box">
+<div style="font-size:32px;text-align:center">KANTONG</div>
+<h2 style="text-align:center">Apa itu Kantong?</h2>
+<p style="font-size:14px;line-height:1.6;color:#334155">Kantong itu kayak amplop digital. Biar uang lu gak kecampur semua.<br><br><b>Contoh:</b> Lu punya 1jt. 600rb masuk Kantong <b>Bayar Kos</b> (jatuh tempo tgl 1), 200rb masuk Kantong <b>Jajan</b>, sisanya 200rb di Dompet Utama.<br><br><b>Cara pake:</b> 1. Buat Kantong baru 2. Isi nama, target, tanggal kepake-nya kapan 3. Pindahin uang dari Dompet Utama ke Kantong 4. Nanti H-3 sebelum tanggalnya, CashKu ngingetin lu!</p>
+<button class="main main-dark" onclick="tutupInfoKantong()">Ngerti, Buat Kantong Pertama!</button>
+<button style="width:100%;border:none;background:none;padding:10px;color:#64748B" onclick="tutupInfoKantong()">Lewati dulu</button>
+</div></div>
+<div class="modal" id="modalBantuan"><div class="modal-box"><h2>Penjelasan Semua Fitur</h2><div id="isiBantuan" style="font-size:13px;line-height:1.6;color:#334155"></div><button class="main main-dark" onclick="document.getElementById('modalBantuan').style.display='none'">Tutup</button></div></div>
+<div class="header">
+<div class="top-row"><div class="user-row"><div class="avatar" id="avatarTop"><img src="profil.png" onerror="this.style.display='none'"></div><div><div style="font-size:12px;opacity:.7">Halo,</div><div class="logo" id="namaTop">Teman CashKu</div></div></div><div class="pill">November</div></div>
+<div style="margin-top:14px;font-size:13px;opacity:.7">Dompet Utama (yang bebas dipake)</div>
+<div class="saldo" id="saldo">Rp 0</div>
+<div class="sub-saldo" id="subSaldo">Masuk Rp 0 | Keluar Rp 0 | Di Kantong Rp 0</div>
+<div class="header-btns"><button class="h-btn masuk-btn" onclick="bukaTambah('masuk')">Uang Masuk</button><button class="h-btn keluar-btn" onclick="bukaTambah('keluar')">Uang Keluar</button></div>
+</div>
+<div class="wrap">
+<div id="page-beranda">
+<div class="card"><div class="title">Ringkasan Bulan Ini</div><div id="persen"></div><div>Masuk: <span id="pMasuk"></span></div><div class="bar"><div class="fill" id="barMasuk" style="background:#22C55E;width:50%"></div></div><div>Keluar: <span id="pKeluar"></span></div><div class="bar"><div class="fill" id="barKeluar" style="background:#EF4444;width:50%"></div></div></div>
+<div class="card"><div class="title">Menu Cepat</div>
+<div class="grid">
+<div class="menu" onclick="bukaTambah('masuk')"><div class="icon-box"><img src="pemasukan.png"></div><span>Uang<br>Masuk</span></div>
+<div class="menu" onclick="bukaTambah('keluar')"><div class="icon-box"><img src="pengeluaran.png"></div><span>Uang<br>Keluar</span></div>
+<div class="menu" onclick="showPage('kantong')"><div class="icon-box"><img src="kantong.png"></div><span>Kantong<br>Uang</span></div>
+<div class="menu" onclick="showPage('riwayat')"><div class="icon-box"><img src="riwayat.png"></div><span>Lihat<br>Riwayat</span></div>
+</div></div>
+<div class="card"><div class="title">Kantong Uang Kamu</div>
+<div style="font-size:12px;color:#64748B;margin-top:-6px;margin-bottom:10px">Misahin uang biar gak kecampur. Contoh: Bayar Kos, Jajan, Dana Darurat.</div>
+<div id="kantongMini"></div>
+<button class="main main-dark" onclick="showPage('kantong')">+ Buat Kantong Baru</button>
+<div style="text-align:center;color:#0A2540;font-weight:700;margin-top:10px;cursor:pointer" onclick="showPage('kantong')">Lihat Semua Kantong &gt;</div></div>
+<div class="card"><div class="title">Kenapa Harus Pake Kantong?</div>
+<div style="font-size:13px;line-height:1.6;color:#334155"><b>1. Bayar Kos gak ketunda:</b> Uang kos udah dipisah, jadi gak kepake buat jajan.<br><br><b>2. Ada tanggalnya:</b> Lu tau uang ini kepake tanggal berapa.<br><br><b>3. Diingetin H-3:</b> Kalau udah deket tanggalnya, CashKu ngingetin lu.</div>
+<button class="main" style="background:#F59E0B;margin-top:10px" onclick="showPage('pengingat')">Atur Pengingat Kantong</button></div>
+<div class="card"><div class="title">Pengingat Terdekat</div><div id="pengingatMini"></div></div>
+<div class="card"><div class="title">Terakhir</div><div id="listMini"></div></div>
+</div>
+<div id="page-tambah" class="hidden">
+<div class="tab"><button id="tabMasuk" onclick="bukaTambah('masuk')">UANG MASUK</button><button id="tabKeluar" onclick="bukaTambah('keluar')">UANG KELUAR</button></div>
+<div id="formMasuk" class="card" style="border-top:4px solid #22C55E"><div class="title" style="color:#16A34A">+ Tambah Uang Masuk</div><p style="font-size:12px;color:#64748B;margin-top:-6px">Cukup isi dari mana & berapa. Gak ribet.</p><label>Pemasukan dari mana?</label><select id="sumberMasuk"><option>Gaji / Uang Saku</option><option>Freelance / Jualan</option><option>Transfer Orang Tua</option><option>Bonus / THR</option><option>Lainnya</option></select><input id="namaMasuk" placeholder="Detail, contoh: Gaji November"><input id="nominalMasuk" type="number" placeholder="Berapa? contoh: 1500000"><label>Tanggal diterima:</label><input id="tanggalMasuk" type="date"><button class="main" onclick="tambahMasuk()">Simpan Pemasukan</button></div>
+<div id="formKeluar" class="card hidden" style="border-top:4px solid #EF4444"><div class="title" style="color:#DC2626">- Tambah Uang Keluar</div><p style="font-size:12px;color:#64748B;margin-top:-6px">Catat detail biar ketauan uangnya lari kemana.</p><label>Keluar untuk apa?</label><input id="namaKeluar" placeholder="Contoh: Bayar Kos November"><label>Berapa?</label><input id="nominalKeluar" type="number" placeholder="Contoh: 600000"><label>Kategori:</label><select id="kategoriKeluar"><option>Kos / Sewa</option><option>Makan</option><option>Jajan</option><option>Transport</option><option>Game / Top Up</option><option>Keperluan Kuliah</option><option>Lainnya</option></select><label>Ambil dari Kantong mana?</label><select id="kantongKeluar"><option value="">Dompet Utama (Bebas)</option></select><label>Kapan dipake / dibayar?</label><input id="tanggalKeluar" type="date"><label>Catatan (opsional):</label><input id="catatanKeluar" placeholder="Contoh: Bayar ke Pak Kos, jangan telat"><button class="main main-red" onclick="tambahKeluar()">Simpan Pengeluaran</button></div>
+</div>
+<div id="page-kantong" class="hidden">
+<div class="card"><div class="title">Buat Kantong Baru</div><input id="kantongNama" placeholder="Nama Kantong, contoh: Bayar Kos"><input id="kantongTarget" type="number" placeholder="Target, contoh: 600000"><label>Uang ini bakal kepake tanggal berapa?</label><input id="kantongTanggal" type="date"><label>Untuk apa uang ini?</label><input id="kantongUntuk" placeholder="Contoh: Bayar kos bulan Desember"><select id="kantongWarna"><option value="#0A2540">Warna: Biru Tua</option><option value="#22C55E">Warna: Hijau</option><option value="#F59E0B">Warna: Kuning</option><option value="#EF4444">Warna: Merah</option></select><button class="main main-dark" onclick="buatKantong()">Buat Kantong</button></div>
+<div class="card"><div class="title">Semua Kantong Kamu</div><div id="listKantong"></div></div>
+</div>
+<div id="page-riwayat" class="hidden">
+<div class="card"><div class="title">Riwayat Transaksi</div><input type="month" id="filterBulan" onchange="tampil()"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Jumlah</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+</div>
+<div id="page-pengingat" class="hidden">
+<div class="card"><div class="title">Pengingat Harian</div><label>Jam pengingat harian:</label><input type="time" id="notifJam" value="20:00" onchange="saveNotif()"><label><input type="checkbox" id="notifOn" style="width:auto" onchange="saveNotif()"> Aktifkan pengingat harian</label><button class="main" onclick="tesNotif()">Tes Pengingat Sekarang</button><div id="notifStatus" style="font-size:12px;margin-top:8px;color:#64748B"></div></div>
+<div class="card"><div class="title">Buat Pengingat Tanggal</div><p style="font-size:12px;color:#64748B;margin-top:-6px">Buat pengingat yang ada tanggalnya. Contoh: Bayar Kos, Bayar Listrik, Ulang Tahun.</p><input id="ingatNama" placeholder="Pengingat apa? Contoh: Bayar Kos"><label>Tanggal:</label><input id="ingatTanggal" type="date"><label>Jam:</label><input id="ingatJam" type="time" value="08:00"><label>Ulangi?</label><select id="ingatUlang"><option value="sekali">Sekali aja</option><option value="harian">Tiap hari</option><option value="mingguan">Tiap minggu</option><option value="bulanan">Tiap bulan di tanggal ini</option><option value="tahunan">Tiap tahun di tanggal ini</option></select><label>Catatan (opsional):</label><input id="ingatCatatan" placeholder="Contoh: Jangan telat, ke Pak Kos"><button class="main main-dark" onclick="tambahPengingatTanggal()">Simpan Pengingat Tanggal</button></div>
+<div class="card"><div class="title">Daftar Pengingat Tanggal</div><div id="listPengingat"></div></div>
+<div class="card"><div class="title">Pengingat Kantong Otomatis</div><div style="font-size:12px;background:#FEF3C7;padding:10px;border-radius:10px">Kantong yang jatuh tempo H-3 akan otomatis muncul sebagai pengingat juga.</div><div id="listPengingatKantong" style="margin-top:10px"></div></div>
+</div>
+<div id="page-profil" class="hidden">
+<div class="card"><div class="title">Profil Saya</div><div style="text-align:center"><div class="avatar" style="width:80px;height:80px;margin:0 auto"><img src="profil.png"></div><br><label style="color:#0A2540;font-weight:700">Ganti Avatar <input type="file" accept="image/*" style="display:none" onchange="gantiAvatar(event)"></label></div><label>Nama Kamu:</label><input id="namaProfil" placeholder="Contoh: Rayhan" onchange="saveProfil()"><button class="main" onclick="saveProfil()">Simpan Profil</button></div>
+<div class="card"><div class="title">Bantuan & Penjelasan</div><p style="font-size:13px;color:#64748B">Bingung fitur ini buat apa? Baca di sini, lengkap cara kerjanya.</p><button class="main main-dark" onclick="bukaBantuan('kantong')">Apa itu Kantong?</button><br><br><button class="main main-dark" onclick="bukaBantuan('semua')">Penjelasan Semua Fitur</button></div>
+</div>
+</div>
+<div class="bottom-nav">
+<button class="nav-item active" id="nav-beranda" onclick="showPage('beranda')"><img src="beranda.png" class="nav-icon">Beranda</button>
+<button class="nav-item" id="nav-riwayat" onclick="showPage('riwayat')"><img src="riwayat.png" class="nav-icon">Riwayat</button>
+<button class="nav-item" onclick="showPage('tambah')"><span class="center-btn">+</span></button>
+<button class="nav-item" id="nav-pengingat" onclick="showPage('pengingat')"><img src="pengingat.png" class="nav-icon">Pengingat</button>
+<button class="nav-item" id="nav-profil" onclick="showPage('profil')"><img src="profil.png" class="nav-icon">Profil</button>
+</div>
+<script>
+let data = JSON.parse(localStorage.getItem('dompet')||'[]');
+let kantong = JSON.parse(localStorage.getItem('kantong')||'[]');
+let pengingatList = JSON.parse(localStorage.getItem('cashku_pengingat')||'[]');
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+document.getElementById('tanggalMasuk').valueAsDate = new Date();
+document.getElementById('tanggalKeluar').valueAsDate = new Date();
+document.getElementById('ingatTanggal').valueAsDate = new Date();
+document.getElementById('filterBulan').value = new Date().toISOString().slice(0,7);
+function rupiah(n){return 'Rp '+n.toLocaleString('id-ID')}
+function hitungHari(tgl){ let a=new Date(); a.setHours(0,0,0,0); let b=new Date(tgl); b.setHours(0,0,0,0); return Math.ceil((b-a)/86400000); }
+function showPage(p){
+if(p==='kantong' && !localStorage.getItem('kantong_pertama')){ document.getElementById('modalKantongInfo').style.display='flex'; }
+['beranda','tambah','kantong','riwayat','pengingat','profil'].forEach(x=>document.getElementById('page-'+x).classList.add('hidden'));
+document.getElementById('page-'+p).classList.remove('hidden');
+document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+let nav=document.getElementById('nav-'+p); if(nav) nav.classList.add('active');
+window.scrollTo(0,0);
+}
+function tutupInfoKantong(){ localStorage.setItem('kantong_pertama','sudah'); document.getElementById('modalKantongInfo').style.display='none'; }
+function bukaTambah(t){
+document.getElementById('tabMasuk').classList.toggle('active', t==='masuk');
+document.getElementById('tabKeluar').classList.toggle('active', t==='keluar');
+document.getElementById('formMasuk').classList.toggle('hidden', t!=='masuk');
+document.getElementById('formKeluar').classList.toggle('hidden', t!=='keluar');
+showPage('tambah');
+}
+function tambahMasuk(){
+let sumber=document.getElementById('sumberMasuk').value;
+let n=document.getElementById('namaMasuk').value || sumber;
+let nom=parseInt(document.getElementById('nominalMasuk').value);
+let tg=document.getElementById('tanggalMasuk').value;
+if(!nom) return alert('Isi nominal dulu!');
+data.unshift({t:'masuk', n: sumber+' - '+n, nom, k:'Pemasukan', tg, catatan:''});
+localStorage.setItem('dompet',JSON.stringify(data));
+document.getElementById('namaMasuk').value='';document.getElementById('nominalMasuk').value='';
+tampil(); showPage('beranda'); showToast('Pemasukan '+rupiah(nom)+' berhasil dicatat!');
+}
+function tambahKeluar(){
+let n=document.getElementById('namaKeluar').value;
+let nom=parseInt(document.getElementById('nominalKeluar').value);
+let k=document.getElementById('kategoriKeluar').value;
+let tg=document.getElementById('tanggalKeluar').value;
+let kantongId=document.getElementById('kantongKeluar').value;
+let catatan=document.getElementById('catatanKeluar').value;
+if(!n||!nom) return alert('Isi untuk apa & berapa dulu!');
+if(kantongId){ let kg=kantong.find(x=>x.id==kantongId); if(kg && kg.isi < nom) return alert('Isi Kantong '+kg.nama+' cuma '+rupiah(kg.isi)+', kurang!'); kg.isi -= nom; localStorage.setItem('kantong',JSON.stringify(kantong)); }
+data.unshift({t:'keluar', n, nom, k, tg, catatan, kantongId});
+localStorage.setItem('dompet',JSON.stringify(data));
+document.getElementById('namaKeluar').value='';document.getElementById('nominalKeluar').value='';document.getElementById('catatanKeluar').value='';
+tampil(); showPage('beranda'); showToast('Pengeluaran '+rupiah(nom)+' untuk '+n+' dicatat!');
+}
+function hapus(i){ if(!confirm('Hapus transaksi ini?')) return; data.splice(i,1);localStorage.setItem('dompet',JSON.stringify(data));tampil();}
+function buatKantong(){
+let nama=document.getElementById('kantongNama').value;
+let target=parseInt(document.getElementById('kantongTarget').value);
+let tgl=document.getElementById('kantongTanggal').value;
+let untuk=document.getElementById('kantongUntuk').value;
+let warna=document.getElementById('kantongWarna').value;
+if(!nama||!target||!tgl) return alert('Isi nama, target, dan tanggal kepake-nya!');
+kantong.unshift({id:Date.now(), nama, target, tgl, untuk, warna, isi:0});
+localStorage.setItem('kantong',JSON.stringify(kantong));
+document.getElementById('kantongNama').value='';document.getElementById('kantongTarget').value='';document.getElementById('kantongUntuk').value='';
+tampil(); showToast('Kantong '+nama+' berhasil dibuat!');
+}
+function isiKantong(id){
+let jml=parseInt(prompt('Mau pindahin berapa dari Dompet Utama ke kantong ini?'));
+if(!jml||jml<=0) return;
+let totalMasuk=data.filter(d=>d.t=='masuk').reduce((a,b)=>a+b.nom,0);
+let totalKeluar=data.filter(d=>d.t=='keluar').reduce((a,b)=>a+b.nom,0);
+let diKantong=kantong.reduce((a,b)=>a+b.isi,0);
+let dompetUtama=totalMasuk-totalKeluar-diKantong;
+if(jml>dompetUtama) return alert('Dompet Utama lu cuma '+rupiah(dompetUtama));
+let kg=kantong.find(x=>x.id==id); kg.isi+=jml;
+localStorage.setItem('kantong',JSON.stringify(kantong)); tampil();
+}
+function hapusKantong(id){ if(!confirm('Hapus kantong ini? Isinya balik ke Dompet Utama.')) return; kantong=kantong.filter(x=>x.id!=id); localStorage.setItem('kantong',JSON.stringify(kantong)); tampil(); }
+function tambahPengingatTanggal(){
+let nama=document.getElementById('ingatNama').value;
+let tgl=document.getElementById('ingatTanggal').value;
+let jam=document.getElementById('ingatJam').value;
+let ulang=document.getElementById('ingatUlang').value;
+let catatan=document.getElementById('ingatCatatan').value;
+if(!nama||!tgl||!jam) return alert('Isi nama, tanggal, dan jam dulu!');
+pengingatList.unshift({id:Date.now(), nama, tgl, jam, ulang, catatan, lastNotified:''});
+localStorage.setItem('cashku_pengingat',JSON.stringify(pengingatList));
+document.getElementById('ingatNama').value='';document.getElementById('ingatCatatan').value='';
+tampil(); showToast('Pengingat '+nama+' untuk '+tgl+' jam '+jam+' berhasil dibuat!');
+}
+function hapusPengingat(id){ if(!confirm('Hapus pengingat ini?')) return; pengingatList=pengingatList.filter(x=>x.id!=id); localStorage.setItem('cashku_pengingat',JSON.stringify(pengingatList)); tampil(); }
+function tampilPengingat(){
+let html='';
+let urut=[...pengingatList].sort((a,b)=> (a.tgl+a.jam).localeCompare(b.tgl+b.jam));
+urut.forEach(p=>{
+let sisa=hitungHari(p.tgl);
+let label = sisa===0 ? '<span class="badge badge-yellow">HARI INI</span>' : sisa<0 ? '<span class="badge badge-red">LEWAT '+Math.abs(sisa)+' HARI</span>' : sisa===1 ? '<span class="badge badge-yellow">BESOK</span>' : '<span class="badge badge-green">H-'+sisa+'</span>';
+let ulangText = p.ulang==='sekali'?'Sekali aja':p.ulang==='harian'?'Tiap hari':p.ulang==='mingguan'?'Tiap minggu':p.ulang==='bulanan'?'Tiap bulan':p.ulang==='tahunan'?'Tiap tahun':'';
+html+=`<div class="item"><div style="text-align:left"><b>${p.nama}</b><br><small>${p.tgl} jam ${p.jam} - ${ulangText} ${p.catatan?'- '+p.catatan:''}</small></div><div style="text-align:right">${label}<br><button class="del" onclick="hapusPengingat(${p.id})">X</button></div></div>`;
+});
+document.getElementById('listPengingat').innerHTML=html||'Belum ada pengingat tanggal. Buat yang pertama, contoh: Bayar Kos tanggal 1.';
+let kHtml='';
+kantong.forEach(k=>{
+let sisa=hitungHari(k.tgl);
+if(sisa<=3) kHtml+=`<div class="item"><div style="text-align:left"><b>${k.nama}</b><br><small>Kepake ${k.tgl} - Isi ${rupiah(k.isi)} dari ${rupiah(k.target)}</small></div><span class="badge badge-yellow">H-${sisa}</span></div>`;
+});
+document.getElementById('listPengingatKantong').innerHTML=kHtml||'Belum ada kantong yang mau jatuh tempo.';
+let mini='';
+let terdekat=urut.filter(p=>hitungHari(p.tgl)>=0).slice(0,2);
+terdekat.forEach(p=>{ mini+=`<div class="item"><div><b>${p.nama}</b><br><small>${p.tgl} jam ${p.jam}</small></div><span class="badge badge-green">H-${hitungHari(p.tgl)}</span></div>`; });
+document.getElementById('pengingatMini').innerHTML=mini||'Belum ada pengingat tanggal. Buat di menu Pengingat.';
+}
+function tampil(){
+let bln=document.getElementById('filterBulan').value;
+let f=data.filter(d=>d.tg.startsWith(bln));
+let masuk=f.filter(d=>d.t=='masuk').reduce((a,b)=>a+b.nom,0);
+let keluar=f.filter(d=>d.t=='keluar').reduce((a,b)=>a+b.nom,0);
+let totalMasukAll=data.filter(d=>d.t=='masuk').reduce((a,b)=>a+b.nom,0);
+let totalKeluarAll=data.filter(d=>d.t=='keluar').reduce((a,b)=>a+b.nom,0);
+let diKantong=kantong.reduce((a,b)=>a+b.isi,0);
+let dompetUtama=totalMasukAll-totalKeluarAll-diKantong;
+document.getElementById('saldo').innerText=rupiah(dompetUtama);
+document.getElementById('subSaldo').innerText='Masuk '+rupiah(masuk)+' | Keluar '+rupiah(keluar)+' | Di Kantong '+rupiah(diKantong);
+let total=masuk+keluar||1;
+let pm=Math.round(masuk/total*100);let pk=100-pm;
+document.getElementById('pMasuk').innerText=pm+'%';document.getElementById('pKeluar').innerText=pk+'%';
+document.getElementById('barMasuk').style.width=pm+'%';document.getElementById('barKeluar').style.width=pk+'%';
+document.getElementById('persen').innerHTML = keluar>masuk ? 'Keluar lebih gede nih!' : 'Pinter nabung! Terpakai '+rupiah(keluar)+' bulan ini';
+let sel=document.getElementById('kantongKeluar');
+sel.innerHTML='<option value="">Dompet Utama (Bebas)</option>' + kantong.map(k=>`<option value="${k.id}">${k.nama} - isi ${rupiah(k.isi)}</option>`).join('');
+let html='';
+f.forEach((d)=>{ let i=data.indexOf(d); html+=`<tr><td>${d.tg}</td><td>${d.n}<br><small>${d.k} ${d.catatan?'- '+d.catatan:''}</small></td><td style="color:${d.t=='masuk'?'#16A34A':'#DC2626'}">${d.t=='masuk'?'+':'-'}${rupiah(d.nom)}</td><td><button class="del" onclick="hapus(${i})">X</button></td></tr>`; });
+document.getElementById('list').innerHTML=html||'<tr><td colspan=4>Belum ada data</td></tr>';
+let mini='';
+data.slice(0,3).forEach((d)=>{ mini+=`<div class="item"><div><b>${d.n}</b><br><small>${d.tg} - ${d.k}</small></div><b style="color:${d.t=='masuk'?'#16A34A':'#DC2626'}">${d.t=='masuk'?'+':'-'}${rupiah(d.nom)}</b></div>`; });
+document.getElementById('listMini').innerHTML=mini||'Belum ada transaksi';
+let kHtml=''; let kMini='';
+kantong.forEach(k=>{
+let p=Math.min(100,Math.round(k.isi/k.target*100));
+let sisa=hitungHari(k.tgl);
+let badge = sisa<0 ? '<span class="badge badge-red">LEWAT '+Math.abs(sisa)+' HARI</span>' : sisa<=3 ? '<span class="badge badge-yellow">H-'+sisa+' - SEGERA DIPAKE!</span>' : '<span class="badge badge-green">H-'+sisa+' lagi</span>';
+let card=`<div class="kantong-card" style="border-left:6px solid ${k.warna}"><div style="display:flex;justify-content:space-between"><b>${k.nama}</b>${badge}</div><div style="font-size:12px;color:#64748B">${k.untuk||''} | Kepake: ${k.tgl}</div><div style="margin-top:8px">Isi: <b>${rupiah(k.isi)}</b> dari target ${rupiah(k.target)} - ${p}%</div><div class="bar"><div class="fill" style="background:${k.warna};width:${p}%"></div></div><div style="display:flex;gap:8px"><button class="small" style="background:#22C55E" onclick="isiKantong(${k.id})">+ Isi Kantong</button><button class="small" style="background:#EF4444" onclick="hapusKantong(${k.id})">Hapus</button></div></div>`;
+kHtml+=card; if(sisa<=7) kMini+=card;
+});
+document.getElementById('listKantong').innerHTML=kHtml||'Belum ada kantong. Buat yang pertama, contoh: Bayar Kos';
+document.getElementById('kantongMini').innerHTML=kMini||'Belum ada kantong yang mau jatuh tempo. Aman! Buat kantong pertama lu di bawah.';
+tampilPengingat();
+}
+function saveProfil(){ let nama=document.getElementById('namaProfil').value||'Teman CashKu'; localStorage.setItem('cashku_nama',nama); loadProfil(); alert('Profil tersimpan!'); }
+function loadProfil(){ let nama=localStorage.getItem('cashku_nama')||'Teman CashKu'; document.getElementById('namaTop').innerText=nama; document.getElementById('namaProfil').value=localStorage.getItem('cashku_nama')||''; let av=localStorage.getItem('cashku_avatar'); if(av){ document.getElementById('avatarTop').innerHTML='<img src="'+av+'">'; } }
+function gantiAvatar(e){ let file=e.target.files[0]; if(!file) return; let r=new FileReader(); r.onload=function(){ localStorage.setItem('cashku_avatar',r.result); loadProfil(); }; r.readAsDataURL(file); }
+function showToast(msg){ let t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>{t.style.display='none'},4000); }
+function saveNotif(){ let on=document.getElementById('notifOn').checked; let jam=document.getElementById('notifJam').value; localStorage.setItem('cashku_notif',JSON.stringify({on,jam})); if(on && 'Notification' in window) Notification.requestPermission(); updateNotifStatus(); }
+function updateNotifStatus(){ let s=JSON.parse(localStorage.getItem('cashku_notif')||'{"on":false,"jam":"20:00"}'); document.getElementById('notifOn').checked=s.on; document.getElementById('notifJam').value=s.jam; document.getElementById('notifStatus').innerText=s.on?'Aktif jam '+s.jam:'Nonaktif'; }
+async function kirimNotifHP(pesan){
+let izin = await Notification.requestPermission();
+if(izin !== 'granted'){ showToast(pesan); return; }
+try{
+if(navigator.serviceWorker && navigator.serviceWorker.controller){
+navigator.serviceWorker.controller.postMessage({type:'NOTIF', msg:pesan});
+} else {
+let reg = await navigator.serviceWorker.ready;
+reg.showNotification('CashKu', {body:pesan, icon:'icon.png', badge:'icon.png', vibrate:[200,100,200]});
+}
+} catch(e){ showToast(pesan); }
+}
+function tesNotif(){ kirimNotifHP('Tes berhasil! Notif CashKu udah bisa muncul di layar depan HP lu.'); }
+function cekJadwal(){
+let s=JSON.parse(localStorage.getItem('cashku_notif')||'{"on":false}');
+let now=new Date();
+let jamMenit=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+let hariIni=now.toISOString().slice(0,10);
+let kunci=hariIni+' '+jamMenit;
+if(s.on && jamMenit===s.jam) kirimNotifHP('Udah catat pengeluaran hari ini belum?');
+pengingatList.forEach(p=>{
+let cocok=false;
+if(p.ulang==='sekali' && p.tgl===hariIni && p.jam===jamMenit) cocok=true;
+if(p.ulang==='harian' && p.jam===jamMenit) cocok=true;
+if(p.ulang==='mingguan' && new Date(p.tgl).getDay()===now.getDay() && p.jam===jamMenit) cocok=true;
+if(p.ulang==='bulanan' && new Date(p.tgl).getDate()===now.getDate() && p.jam===jamMenit) cocok=true;
+if(p.ulang==='tahunan' && p.tgl.slice(5)===hariIni.slice(5) && p.jam===jamMenit) cocok=true;
+if(cocok && p.lastNotified!==kunci){ p.lastNotified=kunci; localStorage.setItem('cashku_pengingat',JSON.stringify(pengingatList)); kirimNotifHP(p.nama+' - '+p.tgl+' jam '+p.jam+(p.catatan?' - '+p.catatan:'')); }
+});
+kantong.forEach(k=>{ let sisa=hitungHari(k.tgl); if(sisa===3 && k.lastNotified!==kunci){ k.lastNotified=kunci; localStorage.setItem('kantong',JSON.stringify(kantong)); kirimNotifHP('Kantong '+k.nama+' tinggal 3 hari lagi kepake ('+k.tgl+')! Isinya udah '+rupiah(k.isi)+' dari '+rupiah(k.target)); } });
+}
+function bukaBantuan(tipe){ let isi=''; if(tipe==='kantong'){ isi='<b>KANTONG:</b> Amplop digital buat misahin uang sesuai tujuan. Contoh Bayar Kos. Lu isi kantong dari Dompet Utama, nanti pas bayar, pilih kantong itu biar otomatis kepotong dari kantong, bukan dompet utama. Kalau tanggalnya udah deket (H-3), ada notif.'; } else { isi='<b>1. UANG MASUK:</b> Cuma isi dari mana + berapa. Buat nambah saldo.<br><br><b>2. UANG KELUAR:</b> Isi untuk apa, berapa, kategori, kapan, dan dari kantong mana.<br><br><b>3. KANTONG:</b> Misahin uang buat tujuan tertentu + tanggal jatuh tempo + notif H-3.<br><br><b>4. RIWAYAT:</b> Semua transaksi per bulan, bisa hapus.<br><br><b>5. PENGINGAT:</b> Pengingat harian + pengingat tanggal + pengingat kantong.<br><br><b>6. PROFIL:</b> Ganti nama, avatar, dan baca bantuan ini lagi.'; } document.getElementById('isiBantuan').innerHTML=isi; document.getElementById('modalBantuan').style.display='flex'; }
+loadProfil(); updateNotifStatus(); setInterval(cekJadwal,30000); tampil();
+</script>
+</body>
+</html>
